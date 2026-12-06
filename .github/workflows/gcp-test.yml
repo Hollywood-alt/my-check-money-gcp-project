@@ -1,0 +1,24 @@
+name: Test GCP Keyless Authentication
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  test-auth:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+    - name: Authenticate to Google Cloud
+      uses: google-github-actions/auth@v2
+      with:
+        workload_identity_provider: 'projects/672744701718/locations/global/workloadIdentityPools/github-pool/providers/github-provider'
+        service_account: 'hbs-429@usps-checker-516907.iam.gserviceaccount.com'
+    - name: Set up Cloud SDK
+      uses: google-github-actions/setup-gcloud@v2
+    - name: Run test command
+      run: |
+        gcloud iam service-accounts list --project="usps-checker-516907"
